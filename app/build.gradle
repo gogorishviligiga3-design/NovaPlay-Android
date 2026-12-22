@@ -1,18 +1,26 @@
 plugins {
     id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
 android {
-    namespace 'com.novaplay.remote'
-    compileSdk 35
+    namespace 'dev.couchjet.android'
+    compileSdk 37
+    ndkVersion '27.1.12297006'
 
     defaultConfig {
         applicationId 'com.novaplay.remote'
-        minSdk 24
+        minSdk 30
         targetSdk 35
         versionCode 1
         versionName '1.0'
+
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+
+        buildConfigField 'String', 'UPDATE_REPO', '"gogorishviligiga3-design/NovaPlay-Android"'
+        buildConfigField 'String', 'POSTHOG_KEY', '""'
     }
 
     compileOptions {
@@ -20,7 +28,50 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = '17'
+    buildFeatures {
+        compose true
+        buildConfig true
     }
+
+    sourceSets {
+        main {
+            jniLibs.srcDir 'build/rustJniLibs'
+            assets.srcDir '../../third_party/couchjet/licenses'
+        }
+    }
+}
+
+tasks.register('buildRust', Exec) {
+    def ndk = androidComponents.sdkComponents.ndkDirectory
+    doFirst {
+        environment 'ANDROID_NDK_HOME', ndk.get().asFile.absolutePath
+        def release = gradle.taskGraph.allTasks.any { it.name.contains('Release') }
+        commandLine 'sh', rootProject.file('scripts/build-rust.sh').absolutePath,
+                release ? 'release' : 'debug'
+    }
+    outputs.upToDateWhen { false }
+}
+
+tasks.named('preBuild') {
+    dependsOn 'buildRust'
+}
+
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2026.11.01')
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.activity:activity-compose:1.12.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.10.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
+    implementation 'net.java.dev.jna:jna:5.19.1@aar'
+
+    def rustlsAndroid = java.util.regex.Pattern.compile(
+        'name = "rustls-platform-verifier-android"\\s+version = "([^"]+)"'
+    ).matcher(file('../third_party/couchjet/Cargo.lock').text)
+
+    if (!rustlsAndroid.find()) {
+        throw new GradleException('Could not find rustls Android version in CouchJet Cargo.lock')
+    }
+
+    implementation "org.rustls:rustls-platform-verifier:${rustlsAndroid.group(1)}"
 }

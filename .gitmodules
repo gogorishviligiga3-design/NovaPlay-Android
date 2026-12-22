@@ -1,0 +1,3 @@
+[submodule "third_party/couchjet"]
+	path = third_party/couchjet
+	url = https://github.com/thevrus/couchjet.git
