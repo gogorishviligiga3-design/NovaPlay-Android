@@ -1,5 +1,8 @@
 package dev.couchjet.android
 
+import android.content.Intent
+import android.net.Uri
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -595,6 +598,17 @@ private fun HelpPage(onBack: () -> Unit) {
                     Diagnostics.copy(context)
                     copied = true
                 }
+            }
+            ActionRow(
+                "Send a bug report",
+                "Open GitHub",
+                note = "Opens NovaPlay's GitHub issue form. Paste your copied diagnostics into the report.",
+            ) {
+                val intent = Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://github.com/gogorishviligiga3-design/NovaPlay-Android/issues/new")
+                )
+                context.startActivity(intent)
             }
         }
     }
