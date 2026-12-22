@@ -28,6 +28,9 @@ jobs:
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.1.12297006"
 
+      - name: Install ALSA headers
+        run: sudo apt-get update -q && sudo apt-get install -y -q libasound2-dev
+
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
 
