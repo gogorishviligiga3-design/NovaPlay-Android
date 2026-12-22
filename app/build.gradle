@@ -5,7 +5,9 @@ plugins {
 
 android {
     namespace 'dev.couchjet.android'
-    compileSdk 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     ndkVersion '27.1.12297006'
 
     defaultConfig {
@@ -36,6 +38,7 @@ android {
     sourceSets {
         main {
             jniLibs.srcDir 'build/rustJniLibs'
+            kotlin.srcDir 'build/generated/uniffi'
             assets.srcDir '../../third_party/couchjet/licenses'
         }
     }
