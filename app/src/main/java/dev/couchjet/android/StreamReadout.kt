@@ -61,6 +61,27 @@ private val Figure = Type.screen.copy(fontSize = 30.sp, lineHeight = 34.sp, font
 private val Plain = Type.callout.copy(fontFeatureSettings = "tnum")
 private val UnitInk = Plain.copy(fontWeight = FontWeight.Medium)
 
+
+@Composable
+internal fun LiveStatsOverlay(stats: StreamStats) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) {
+        Column(
+            Modifier
+                .padding(top = 14.dp, end = 14.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color(0xE6101010))
+                .border(1.dp, Color(0xFFFF8000), RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 9.dp)
+        ) {
+            Text("NOVAPLAY LIVE", color = Color(0xFFFF8000), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("FPS       ${stats.fps.toInt()}", color = Color.White, fontSize = 13.sp)
+            Text("LATENCY   ${stats.rttMs.toInt()} ms", color = Color.White, fontSize = 13.sp)
+            Text("BITRATE   ${stats.mbps.toInt()} Mbps", color = Color.White, fontSize = 13.sp)
+            Text("LOSS      ${stats.lossPct.toInt()}%", color = Color.White, fontSize = 13.sp)
+        }
+    }
+}
+
 /** The cards sit [Inset] inside the panel and round concentrically with it, as on the Mac. */
 private val Inset = 14.dp
 private val PanelShape = RoundedCornerShape(Corner.panel)

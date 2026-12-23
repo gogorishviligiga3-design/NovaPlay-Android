@@ -1019,6 +1019,7 @@ class StreamActivity : ComponentActivity() {
                         EndOnTap(end) { openStats() }
                     }
                 }
+                if (phase is Phase.Streaming && !menuOpen) LiveStatsOverlay(stats)
                 if (menuOpen) QuickMenu(menuModel(), statsByKeys, menuActions)
                 if (live) StreamNoticeHost(notice, atTop = statsOpen) { gone -> if (notice?.id == gone.id) notice = null }
                 AnimatedVisibility(phase is Phase.Reconnecting && switchingTo == null, enter = fadeIn(Motion.toggle()), exit = fadeOut(Motion.toggle())) { Reconnecting() }
