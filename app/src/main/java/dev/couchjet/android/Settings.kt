@@ -411,7 +411,16 @@ private fun PicturePage(onBack: () -> Unit) {
     var hdr by remember { mutableStateOf(settings.hdr) }
     var smoother by remember { mutableStateOf(settings.smootherMotion) }
     var sharper by remember { mutableStateOf(settings.sharperPicture) }
+    var fillScreen by remember { mutableStateOf(settings.fillScreen) }
     SettingsPage(Page.Picture.title, onBack) { first ->
+        FormSection {
+            ToggleRow("Fill screen", fillScreen,
+                note = "Removes black side bars by enlarging and cropping the picture.",
+            ) {
+                fillScreen = it
+                settings.fillScreen = it
+            }
+        }
         FormSection {
             PickerRow(
                 "Picture", Quality.entries, quality, { it.title }, Modifier.focusRequester(first),

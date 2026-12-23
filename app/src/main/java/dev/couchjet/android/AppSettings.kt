@@ -50,6 +50,10 @@ class AppSettings(
     /** This app build on this OS build: a GPU driver changes with either. */
     private val device: String = "",
 ) {
+    var fillScreen: Boolean
+        get() = prefs.getBoolean(FILL_SCREEN, false)
+        set(v) = prefs.edit().putBoolean(FILL_SCREEN, v).apply()
+
     var quality: Quality
         get() = Quality.entries.firstOrNull { it.name == prefs.getString(QUALITY, null) } ?: Quality.Auto
         set(v) = prefs.edit().putString(QUALITY, v.name).apply()
@@ -144,6 +148,7 @@ class AppSettings(
 
     companion object {
         private const val QUALITY = "picture.quality"
+        private const val FILL_SCREEN = "picture.fillScreen"
         private const val FRAME_RATE = "picture.frameRate"
         private const val HDR = "picture.hdr"
         private const val SMOOTHER_MOTION = "picture.smootherMotion"
