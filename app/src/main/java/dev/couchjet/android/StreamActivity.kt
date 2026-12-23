@@ -391,23 +391,22 @@ class StreamActivity : ComponentActivity() {
         val root = FrameLayout(this).apply { setBackgroundColor(android.graphics.Color.BLACK) }
         val surface = SurfaceView(this)
         root.addView(surface, FrameLayout.LayoutParams(1, 1, Gravity.CENTER))
-        // Preserve 16:9, or enlarge uniformly to crop the black bars.
+        // Stretch gameplay to the full display without cropping.
         val fillScreen = AppSettings.of(this).fillScreen
         root.addOnLayoutChangeListener { _, l, t, r, b, _, _, _, _ ->
             val w = r - l
             val h = b - t
-            val fitW = minOf(w, h * 16 / 9)
-            val fitH = fitW * 9 / 16
+            val targetW = if (fillScreen) w else minOf(w, h * 16 / 9)
+            val targetH = if (fillScreen) h else targetW * 9 / 16
             val lp = surface.layoutParams
-            if (fitW > 0 && (lp.width != fitW || lp.height != fitH)) {
-                lp.width = fitW
-                lp.height = fitH
+            if (targetW > 0 && targetH > 0 &&
+                (lp.width != targetW || lp.height != targetH)) {
+                lp.width = targetW
+                lp.height = targetH
                 surface.layoutParams = lp
             }
-            val scale = if (fillScreen && fitW > 0 && fitH > 0)
-                maxOf(w.toFloat() / fitW, h.toFloat() / fitH) else 1f
-            surface.scaleX = scale
-            surface.scaleY = scale
+            surface.scaleX = 1f
+            surface.scaleY = 1f
         }
         root.addView(ComposeView(this).apply { setContent { Overlay() } })
         setContentView(root)
