@@ -288,7 +288,7 @@ private fun Pad(
         val small = 36.dp * k
         PadButton(feel, Modifier.centred(innerLeft, topY, small), if (xbox) Mark.View else Mark.Create, pick("Create", "View"), Btn.CREATE)
         PadButton(feel, Modifier.centred(innerRight, topY, small), Mark.Options, pick("Options", "Menu"), Btn.OPTIONS)
-        PadButton(feel, Modifier.centred(innerRight, bottomY, small), Mark.Touchpad, "Touchpad", Btn.TOUCHPAD)
+        PadButton(feel, Modifier.centred(w / 2, topY + 12.dp * k, 76.dp * k, 46.dp * k), Mark.Touchpad, "Touchpad", Btn.TOUCHPAD)
 
         // The tray grows up out of the More button and goes back into it.
         val tray = animateFloatAsState(
