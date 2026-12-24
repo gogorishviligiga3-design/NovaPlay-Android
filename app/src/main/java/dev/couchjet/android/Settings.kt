@@ -229,6 +229,11 @@ internal fun signInAgainNote(onlineId: String?, kept: Boolean, device: String): 
 @Composable
 private fun SettingsContent(byController: Boolean, onClose: (() -> Unit)? = null) {
     var page by remember { mutableStateOf<Page?>(null) }
+    var dualPhone by remember { mutableStateOf(false) }
+    if (dualPhone) {
+        DualPhoneScreen(onBack = { dualPhone = false })
+        return
+    }
     // Full screen, Back on the list closes Settings (a page's own Back returns to the list).
     if (onClose != null) BackHandler(enabled = page == null, onBack = onClose)
     // The page last open: the ring goes back to its row.
@@ -241,7 +246,9 @@ private fun SettingsContent(byController: Boolean, onClose: (() -> Unit)? = null
         label = "settings page",
     ) { shown ->
         when (shown) {
-            null -> PageList(byController, recent, onClose) {
+            null -> PageList(byController, recent, onClose, onDualPhone = {
+                dualPhone = true
+            }) {
                 recent = it
                 page = it
             }
@@ -259,7 +266,13 @@ private fun SettingsContent(byController: Boolean, onClose: (() -> Unit)? = null
 
 /** The account on top, the categories, then the pages about the app itself: Apple's sidebar. */
 @Composable
-private fun PageList(byController: Boolean, recent: Page?, onClose: (() -> Unit)?, open: (Page) -> Unit) {
+private fun PageList(
+    byController: Boolean,
+    recent: Page?,
+    onClose: (() -> Unit)?,
+    onDualPhone: () -> Unit,
+    open: (Page) -> Unit,
+) {
     val context = LocalContext.current
     val accountVersion = Pairing.accountVersion
     val signedIn = remember(accountVersion) { !Pairing.accountId(context).isNullOrBlank() }
@@ -295,6 +308,14 @@ private fun PageList(byController: Boolean, recent: Page?, onClose: (() -> Unit)
         }
         FormSection {
             for (item in listOf(Page.Updates, Page.Help, Page.Licenses)) PageRow(item, at(item), open)
+        }
+        FormSection {
+            FormRow(
+                "Dual Phone Controller",
+                Modifier.clickable(role = Role.Button, onClick = onDualPhone),
+                note = "Connect a second phone over Wi-Fi",
+                trailing = { ChevronForward() },
+            )
         }
     }
 }
