@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import org.json.JSONObject
 
 @Composable
 fun DualPhoneScreen(onBack: () -> Unit) {
@@ -13,6 +14,7 @@ fun DualPhoneScreen(onBack: () -> Unit) {
     var hostAddress by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Not connected") }
+    var lastInput by remember { mutableStateOf("No input received") }
     var host by remember { mutableStateOf<LocalCompanionHost?>(null) }
     var client by remember { mutableStateOf<LocalCompanionClient?>(null) }
 
@@ -39,7 +41,11 @@ fun DualPhoneScreen(onBack: () -> Unit) {
                 if (host == null) {
                     host = LocalCompanionHost(
                         onConnected = { status = "Phone 2 connected" },
-                        onInput = { }
+                        onInput = { input ->
+                            val key = input.optString("key", "Unknown")
+                            val pressed = input.optBoolean("pressed", false)
+                            lastInput = "$key: ${if (pressed) "Pressed" else "Released"}"
+                        }
                     ).also { it.start() }
                 }
                 hosting = true
@@ -99,7 +105,19 @@ fun DualPhoneScreen(onBack: () -> Unit) {
             }
         }
 
+        if (status == "Paired with Phone 1") {
+            CompanionGamepad { key, pressed ->
+                client?.sendInput(
+                    JSONObject()
+                        .put("type", "button")
+                        .put("key", key)
+                        .put("pressed", pressed)
+                )
+            }
+        }
+
         Text("Status: $status")
+        Text("Phone 2 input: $lastInput")
         Spacer(Modifier.weight(1f))
         OutlinedButton(onClick = onBack) {
             Text("Back")
