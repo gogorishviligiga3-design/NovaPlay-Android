@@ -8,6 +8,7 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import uniffi.rp_ffi.EngineController
+import uniffi.rp_ffi.EngineTouch
 
 /** Button bits of `EngineController.buttons`. */
 object Btn {
@@ -80,10 +81,10 @@ private val DPAD_CLOCKWISE = listOf(Btn.RIGHT, Btn.DOWN, Btn.LEFT, Btn.UP)
  * Main thread only. [onChange] runs after every real change so the owner can send the full state.
  */
 class PadState(private val onChange: () -> Unit) {
-    private data class Hold(val buttons: UInt, val l2: Int, val r2: Int, val left: StickValue?, val right: StickValue?)
+    private data class Hold(val buttons: UInt, val l2: Int, val r2: Int, val left: StickValue?, val right: StickValue?, val touches: List<EngineTouch>)
 
     /** What the console sees: all the holds together. */
-    private data class Pad(val buttons: UInt, val l2: Int, val r2: Int, val left: StickValue, val right: StickValue)
+    private data class Pad(val buttons: UInt, val l2: Int, val r2: Int, val left: StickValue, val right: StickValue, val touches: List<EngineTouch>)
 
     private val holds = LinkedHashMap<Long, Hold>()
     private var pad = Released
@@ -114,8 +115,9 @@ class PadState(private val onChange: () -> Unit) {
         r2: Int = 0,
         left: StickValue? = null,
         right: StickValue? = null,
+        touches: List<EngineTouch> = emptyList(),
     ) {
-        holds[pointer] = Hold(buttons, l2.coerceIn(0, 255), r2.coerceIn(0, 255), left, right)
+        holds[pointer] = Hold(buttons, l2.coerceIn(0, 255), r2.coerceIn(0, 255), left, right, touches)
         update()
     }
 
@@ -149,6 +151,7 @@ class PadState(private val onChange: () -> Unit) {
         var r2 = 0
         var left = StickValue.Centre
         var right = StickValue.Centre
+        val touchList = holds.values.flatMap { it.touches }.take(2)
         for (h in holds.values) {
             buttons = buttons or h.buttons
             l2 = maxOf(l2, h.l2)
@@ -156,7 +159,7 @@ class PadState(private val onChange: () -> Unit) {
             h.left?.let { left = it }
             h.right?.let { right = it }
         }
-        val next = Pad(buttons, l2, r2, left, right)
+        val next = Pad(buttons, l2, r2, left, right, touchList)
         if (next != pad) {
             pad = next
             onChange()
@@ -174,7 +177,7 @@ class PadState(private val onChange: () -> Unit) {
         r2 = pad.r2.toUByte(),
         gyro = emptyList(),
         accel = emptyList(),
-        touches = emptyList(),
+        touches = pad.touches,
     )
 
     private fun axis(v: Float): Short = (v.coerceIn(-1f, 1f) * 32767f).toInt().toShort()

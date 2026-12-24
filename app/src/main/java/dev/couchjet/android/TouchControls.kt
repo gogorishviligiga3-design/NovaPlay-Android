@@ -1,4 +1,5 @@
 package dev.couchjet.android
+import uniffi.rp_ffi.EngineTouch
 
 import android.os.SystemClock
 import android.provider.Settings
@@ -399,7 +400,30 @@ private fun PadButton(
                 pointer = it.id.value
                 pressed = true
                 feel.tick(HapticFeedbackConstants.VIRTUAL_KEY)
-                if (bits != 0u || l2 != 0 || r2 != 0) pad.hold(pointer, bits, l2, r2)
+                if (bits != 0u || l2 != 0 || r2 != 0) {
+                    val touches = if (mark == Mark.Touchpad) listOf(
+                        EngineTouch(
+                            slot = 0u.toUByte(),
+                            x = (it.position.x / size.width).coerceIn(0f, 1f),
+                            y = (it.position.y / size.height).coerceIn(0f, 1f),
+                        )
+                    ) else emptyList()
+                    pad.hold(pointer, bits, l2, r2, touches = touches)
+                }
+            },
+            move = { change ->
+                if (mark == Mark.Touchpad && size.width > 0 && size.height > 0) {
+                    pad.hold(
+                        pointer, bits, l2, r2,
+                        touches = listOf(
+                            EngineTouch(
+                                slot = 0u.toUByte(),
+                                x = (change.position.x / size.width).coerceIn(0f, 1f),
+                                y = (change.position.y / size.height).coerceIn(0f, 1f),
+                            )
+                        )
+                    )
+                }
             },
             end = { lifted ->
                 pressed = false
