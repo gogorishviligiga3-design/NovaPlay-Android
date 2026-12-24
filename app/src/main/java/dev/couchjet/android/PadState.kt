@@ -183,6 +183,6 @@ class PadState(private val onChange: () -> Unit) {
     private fun axis(v: Float): Short = (v.coerceIn(-1f, 1f) * 32767f).toInt().toShort()
 
     private companion object {
-        val Released = Pad(0u, 0, 0, StickValue.Centre, StickValue.Centre)
+        val Released = Pad(0u, 0, 0, StickValue.Centre, StickValue.Centre, emptyList())
     }
 }
