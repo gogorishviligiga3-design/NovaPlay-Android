@@ -431,8 +431,8 @@ private fun PicturePage(onBack: () -> Unit) {
                 settings.quality = it
             }
             PickerRow(
-                "Frame rate", listOf(120, 90, 60, 30), frameRate, { "$it fps" },
-                note = "Up to 120 FPS for smoother gameplay. Actual FPS depends on console support. Changes apply the next time you play.",
+                "Frame rate", listOf(60, 30), frameRate, { "$it fps" },
+                note = "Choose 30 or 60 FPS for supported streaming.",
             ) {
                 frameRate = it
                 settings.frameRate = it
