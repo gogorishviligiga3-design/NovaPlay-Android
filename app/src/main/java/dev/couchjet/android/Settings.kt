@@ -447,7 +447,7 @@ private fun PicturePage(onBack: () -> Unit) {
             }
             ToggleRow(
                 "Smoother motion", smoother,
-                note = "Turns 30 fps games into 60. Adds a short delay to what you press. Changes apply the next time you play.",
+                note = "Adds generated frames to make 30 FPS games look smoother. May add a short delay to your inputs. Changes apply the next time you play.",
             ) {
                 smoother = it
                 settings.smootherMotion = it
