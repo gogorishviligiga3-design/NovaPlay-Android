@@ -60,8 +60,8 @@ class AppSettings(
 
     /** Requested stream frame rate. */
     var frameRate: Int
-        get() = prefs.getInt(FRAME_RATE, 60).takeIf { it in listOf(30, 60, 90, 120) } ?: 60
-        set(v) = prefs.edit().putInt(FRAME_RATE, v.takeIf { it in listOf(30, 60, 90, 120) } ?: 60).apply()
+        get() = prefs.getInt(FRAME_RATE, 60).takeIf { it in listOf(30, 60) } ?: 60
+        set(v) = prefs.edit().putInt(FRAME_RATE, v.takeIf { it in listOf(30, 60) } ?: 60).apply()
 
     /** Only asked for when the screen shows HDR. Off until an HDR stream is proven on a phone. */
     var hdr: Boolean
