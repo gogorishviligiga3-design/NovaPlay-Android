@@ -2,18 +2,32 @@ use eframe::egui;
 
 struct NovaPlayApp {
     connected: bool,
+    last_key: String,
 }
 
 impl Default for NovaPlayApp {
     fn default() -> Self {
-        Self { connected: false }
+        Self {
+            connected: false,
+            last_key: "None".to_string(),
+        }
     }
 }
 
 impl eframe::App for NovaPlayApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        ctx.input(|input| {
+            for event in &input.events {
+                if let egui::Event::Key { key, pressed: true, .. } = event {
+                    self.last_key = format!("{:?}", key);
+                }
+            }
+        });
+
         egui::CentralPanel::default()
-            .frame(egui::Frame::default().fill(egui::Color32::from_rgb(12, 12, 12)))
+            .frame(egui::Frame::default().fill(
+                egui::Color32::from_rgb(12, 12, 12),
+            ))
             .show(ctx, |ui| {
                 ui.heading(
                     egui::RichText::new("NOVAPLAY")
@@ -22,7 +36,6 @@ impl eframe::App for NovaPlayApp {
                 );
 
                 ui.label("PlayStation Remote Streaming");
-
                 ui.separator();
 
                 if ui.button("Connect to PS5").clicked() {
@@ -37,17 +50,23 @@ impl eframe::App for NovaPlayApp {
                 }
 
                 ui.separator();
-                ui.label("Keyboard • Mouse • Gamepad");
+                ui.heading("Computer Controls");
+
+                ui.label("Keyboard: WASD, arrows, Enter, Escape");
+                ui.label(format!("Last key pressed: {}", self.last_key));
+
+                ui.label("Mouse: supported by desktop interface");
+                ui.label("Gamepad: integration coming next");
             });
+
+        ctx.request_repaint();
     }
 }
 
 fn main() -> Result<(), eframe::Error> {
-    let options = eframe::NativeOptions::default();
-
     eframe::run_native(
         "NovaPlay",
-        options,
+        eframe::NativeOptions::default(),
         Box::new(|_cc| Ok(Box::new(NovaPlayApp::default()))),
     )
 }
