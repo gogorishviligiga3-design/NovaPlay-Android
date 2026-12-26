@@ -10,16 +10,22 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout NovaPlay
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
 
-      - name: Check Windows environment
-        run: |
-          rustc --version
-          cargo --version
-          echo "Windows runner ready"
+      - name: Build Rust engine
+        run: cargo build --release --target x86_64-pc-windows-msvc --manifest-path third_party/couchjet/Cargo.toml
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaPlay-Windows
+          path: third_party/couchjet/target/x86_64-pc-windows-msvc/release/
+          if-no-files-found: warn
