@@ -1,4 +1,4 @@
-name: NovaPlay Windows Build
+name: NovaPlay Windows Desktop
 
 on:
   workflow_dispatch:
@@ -20,12 +20,23 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
+      - name: Install Windows build tools
+        run: |
+          rustc --version
+          cargo --version
+          cmake --version
+
       - name: Build Rust engine
         run: cargo build --release --target x86_64-pc-windows-msvc --manifest-path third_party/couchjet/Cargo.toml
 
-      - name: Upload Windows build
+      - name: Prepare desktop package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist
+          Copy-Item third_party/couchjet/target/x86_64-pc-windows-msvc/release/* dist/ -Recurse
+
+      - name: Upload Windows files
         uses: actions/upload-artifact@v4
         with:
-          name: NovaPlay-Windows
-          path: third_party/couchjet/target/x86_64-pc-windows-msvc/release/
-          if-no-files-found: warn
+          name: NovaPlay-Windows-Desktop
+          path: dist/
