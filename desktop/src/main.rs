@@ -45,6 +45,7 @@ struct NovaPlayApp {
     gilrs: Option<Gilrs>,
     vibration: bool,
     show_fps: bool,
+    native_hwnd: Option<isize>,
 }
 
 impl Default for NovaPlayApp {
@@ -59,6 +60,7 @@ impl Default for NovaPlayApp {
             gilrs: Gilrs::new().ok(),
             vibration: true,
             show_fps: true,
+            native_hwnd: None,
         }
     }
 }
@@ -377,8 +379,19 @@ impl eframe::App for NovaPlayApp {
     fn update(
         &mut self,
         ctx: &egui::Context,
-        _frame: &mut eframe::Frame,
+        frame: &mut eframe::Frame,
     ) {
+        if self.native_hwnd.is_none() {
+    self.native_hwnd = frame
+        .window_handle()
+        .ok()
+        .and_then(|handle| match handle.as_raw() {
+            RawWindowHandle::Win32(win32) => {
+                Some(win32.hwnd.get() as isize)
+            }
+            _ => None,
+        });
+        }
         ctx.input(|input| {
             for event in &input.events {
                 if let egui::Event::Key {
