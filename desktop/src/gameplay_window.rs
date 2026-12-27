@@ -57,7 +57,10 @@ pub fn create_video_sink(
     hwnd: HWND,
 ) -> rp_media::Result<MfSink> {
     unsafe {
-        MfSink::with_hwnd(hwnd, PresentOptions::default())
+        MfSink::with_hwnd(
+            windows02::Win32::Foundation::HWND(hwnd.0),
+            PresentOptions::default(),
+        )
     }
 }
 
