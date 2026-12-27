@@ -1,3 +1,4 @@
+mod gameplay_window;
 
 use eframe::egui;
 use gilrs::{EventType, Gilrs};
