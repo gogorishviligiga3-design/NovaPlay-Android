@@ -4,6 +4,11 @@ version = "1.0.0"
 edition = "2024"
 
 [dependencies]
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging"
+] }
 eframe = "0.31"
 egui = "0.31"
 gilrs = "0.11"
