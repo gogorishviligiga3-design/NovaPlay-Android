@@ -1,3 +1,4 @@
+
 use eframe::egui;
 use gilrs::{EventType, Gilrs};
 use rp_core::ControllerState;
@@ -16,12 +17,9 @@ use rp_proto::controller::{
     BUTTON_R3,
     BUTTON_OPTIONS,
     BUTTON_SHARE,
-    BUTTON_TOUCHPAD,
     BUTTON_PS,
 };
-use eframe::egui;
-use gilrs::{EventType, Gilrs};
-use rp_core::ControllerState;
+
 const BG: egui::Color32 = egui::Color32::from_rgb(9, 13, 23);
 const PANEL: egui::Color32 = egui::Color32::from_rgb(18, 25, 39);
 const PANEL_LIGHT: egui::Color32 = egui::Color32::from_rgb(29, 39, 57);
@@ -51,7 +49,8 @@ struct NovaPlayApp {
 
 impl Default for NovaPlayApp {
     fn default() -> Self {
-        Self {controller_state: ControllerState::default(),
+        Self {
+            controller_state: ControllerState::default(),
             page: Page::Home,
             console_name: "PS5-054".into(),
             connection_status: "Offline".into(),
@@ -415,19 +414,76 @@ impl eframe::App for NovaPlayApp {
 
         if let Some(gilrs) = &mut self.gilrs {
             while let Some(event) = gilrs.next_event() {
-                self.gamepad_status = match event.event {
-                    EventType::Connected =>
-                        "Controller connected".into(),
-                    EventType::Disconnected =>
-                        "Controller disconnected".into(),
-                    EventType::ButtonPressed(button, _) =>
-                        format!("Button pressed: {:?}", button),
-                    EventType::ButtonReleased(button, _) =>
-                        format!("Button released: {:?}", button),
-                    EventType::AxisChanged(axis, value, _) =>
-                        format!("{:?}: {:.2}", axis, value),
-                    _ => "Controller event detected".into(),
-                };
+                match event.event {
+                    EventType::Connected => {
+                        self.gamepad_status = "Controller connected".into();
+                    }
+
+                    EventType::Disconnected => {
+                        self.controller_state.buttons = 0;
+                        self.gamepad_status = "Controller disconnected".into();
+                    }
+
+                    EventType::ButtonPressed(button, _) => {
+                        let mask = match button {
+                            gilrs::Button::South => BUTTON_CROSS,
+                            gilrs::Button::East => BUTTON_MOON,
+                            gilrs::Button::West => BUTTON_BOX,
+                            gilrs::Button::North => BUTTON_PYRAMID,
+                            gilrs::Button::DPadLeft => BUTTON_DPAD_LEFT,
+                            gilrs::Button::DPadRight => BUTTON_DPAD_RIGHT,
+                            gilrs::Button::DPadUp => BUTTON_DPAD_UP,
+                            gilrs::Button::DPadDown => BUTTON_DPAD_DOWN,
+                            gilrs::Button::LeftTrigger2 => BUTTON_L1,
+                            gilrs::Button::RightTrigger2 => BUTTON_R1,
+                            gilrs::Button::LeftThumb => BUTTON_L3,
+                            gilrs::Button::RightThumb => BUTTON_R3,
+                            gilrs::Button::Start => BUTTON_OPTIONS,
+                            gilrs::Button::Select => BUTTON_SHARE,
+                            gilrs::Button::Mode => BUTTON_PS,
+                            _ => 0,
+                        };
+
+                        self.controller_state.buttons |= mask;
+                        self.gamepad_status =
+                            format!("Button pressed: {:?}", button);
+                    }
+
+                    EventType::ButtonReleased(button, _) => {
+                        let mask = match button {
+                            gilrs::Button::South => BUTTON_CROSS,
+                            gilrs::Button::East => BUTTON_MOON,
+                            gilrs::Button::West => BUTTON_BOX,
+                            gilrs::Button::North => BUTTON_PYRAMID,
+                            gilrs::Button::DPadLeft => BUTTON_DPAD_LEFT,
+                            gilrs::Button::DPadRight => BUTTON_DPAD_RIGHT,
+                            gilrs::Button::DPadUp => BUTTON_DPAD_UP,
+                            gilrs::Button::DPadDown => BUTTON_DPAD_DOWN,
+                            gilrs::Button::LeftTrigger2 => BUTTON_L1,
+                            gilrs::Button::RightTrigger2 => BUTTON_R1,
+                            gilrs::Button::LeftThumb => BUTTON_L3,
+                            gilrs::Button::RightThumb => BUTTON_R3,
+                            gilrs::Button::Start => BUTTON_OPTIONS,
+                            gilrs::Button::Select => BUTTON_SHARE,
+                            gilrs::Button::Mode => BUTTON_PS,
+                            _ => 0,
+                        };
+
+                        self.controller_state.buttons &= !mask;
+                        self.gamepad_status =
+                            format!("Button released: {:?}", button);
+                    }
+
+                    EventType::AxisChanged(axis, value, _) => {
+                        self.gamepad_status =
+                            format!("{:?}: {:.2}", axis, value);
+                    }
+
+                    _ => {
+                        self.gamepad_status =
+                            "Controller event detected".into();
+                    }
+                }
             }
         } else {
             self.gamepad_status =
