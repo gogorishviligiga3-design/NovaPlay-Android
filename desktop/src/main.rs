@@ -18,6 +18,7 @@ enum Page {
 }
 
 struct NovaPlayApp {
+    controller_state: ControllerState,
     page: Page,
     console_name: String,
     connection_status: String,
@@ -30,7 +31,7 @@ struct NovaPlayApp {
 
 impl Default for NovaPlayApp {
     fn default() -> Self {
-        Self {
+        Self {controller_state: ControllerState::default(),
             page: Page::Home,
             console_name: "PS5-054".into(),
             connection_status: "Offline".into(),
