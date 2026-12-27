@@ -1,8 +1,11 @@
 use eframe::egui;
+use gilrs::{EventType, Gilrs};
 
 struct NovaPlayApp {
     connected: bool,
     last_key: String,
+    gilrs: Option<Gilrs>,
+    gamepad_status: String,
 }
 
 impl Default for NovaPlayApp {
@@ -10,6 +13,8 @@ impl Default for NovaPlayApp {
         Self {
             connected: false,
             last_key: "None".to_string(),
+            gilrs: Gilrs::new().ok(),
+            gamepad_status: "Waiting for controller".to_string(),
         }
     }
 }
@@ -18,11 +23,39 @@ impl eframe::App for NovaPlayApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         ctx.input(|input| {
             for event in &input.events {
-                if let egui::Event::Key { key, pressed: true, .. } = event {
+                if let egui::Event::Key {
+                    key,
+                    pressed: true,
+                    ..
+                } = event {
                     self.last_key = format!("{:?}", key);
                 }
             }
         });
+
+        if let Some(gilrs) = &mut self.gilrs {
+            let mut status = None;
+
+            while let Some(event) = gilrs.next_event() {
+                status = Some(match event.event {
+                    EventType::Connected => "Controller connected".to_string(),
+                    EventType::Disconnected => "Controller disconnected".to_string(),
+                    EventType::ButtonPressed(button, _) =>
+                        format!("Button pressed: {:?}", button),
+                    EventType::ButtonReleased(button, _) =>
+                        format!("Button released: {:?}", button),
+                    EventType::AxisChanged(axis, value, _) =>
+                        format!("{:?}: {:.2}", axis, value),
+                    _ => "Controller event detected".to_string(),
+                });
+            }
+
+            if let Some(status) = status {
+                self.gamepad_status = status;
+            }
+        } else {
+            self.gamepad_status = "Gamepad initialization unavailable".to_string();
+        }
 
         egui::CentralPanel::default()
             .frame(egui::Frame::default().fill(
@@ -42,21 +75,10 @@ impl eframe::App for NovaPlayApp {
                     self.connected = true;
                 }
 
-                if self.connected {
-                    ui.colored_label(
-                        egui::Color32::GREEN,
-                        "Connection interface ready",
-                    );
-                }
-
-                ui.separator();
                 ui.heading("Computer Controls");
-
-                ui.label("Keyboard: WASD, arrows, Enter, Escape");
-                ui.label(format!("Last key pressed: {}", self.last_key));
-
-                ui.label("Mouse: supported by desktop interface");
-                ui.label("Gamepad: integration coming next");
+                ui.label(format!("Last key: {}", self.last_key));
+                ui.label(format!("Gamepad: {}", self.gamepad_status));
+                ui.label("Mouse: UI interaction enabled");
             });
 
         ctx.request_repaint();
