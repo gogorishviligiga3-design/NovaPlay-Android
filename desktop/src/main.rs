@@ -1,4 +1,24 @@
-
+use eframe::egui;
+use gilrs::{EventType, Gilrs};
+use rp_core::ControllerState;
+use rp_proto::controller::{
+    BUTTON_CROSS,
+    BUTTON_MOON,
+    BUTTON_BOX,
+    BUTTON_PYRAMID,
+    BUTTON_DPAD_LEFT,
+    BUTTON_DPAD_RIGHT,
+    BUTTON_DPAD_UP,
+    BUTTON_DPAD_DOWN,
+    BUTTON_L1,
+    BUTTON_R1,
+    BUTTON_L3,
+    BUTTON_R3,
+    BUTTON_OPTIONS,
+    BUTTON_SHARE,
+    BUTTON_TOUCHPAD,
+    BUTTON_PS,
+};
 use eframe::egui;
 use gilrs::{EventType, Gilrs};
 use rp_core::ControllerState;
