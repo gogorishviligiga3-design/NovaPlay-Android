@@ -15,6 +15,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WS_OVERLAPPEDWINDOW,
 };
 
+use rp_media::windows::{MfSink, PresentOptions};
+
 pub fn create() -> Result<HWND> {
     unsafe {
         let instance = GetModuleHandleW(None)?.into();
@@ -48,6 +50,14 @@ pub fn create() -> Result<HWND> {
         ShowWindow(hwnd, SW_SHOW);
 
         Ok(hwnd)
+    }
+}
+
+pub fn create_video_sink(
+    hwnd: HWND,
+) -> rp_media::Result<MfSink> {
+    unsafe {
+        MfSink::with_hwnd(hwnd, PresentOptions::default())
     }
 }
 
