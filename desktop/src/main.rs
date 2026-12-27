@@ -121,11 +121,7 @@ impl NovaPlayApp {
     }
 
     fn home(&mut self, ui: &mut egui::Ui) {
-        Self::heading(
-            ui,
-            "Home",
-            "Your PlayStation remote play dashboard",
-        );
+        Self::heading(ui, "Home", "Your PlayStation remote play dashboard");
 
         Self::card(ui, |ui| {
             ui.horizontal(|ui| {
@@ -231,11 +227,7 @@ impl NovaPlayApp {
     }
 
     fn consoles(&mut self, ui: &mut egui::Ui) {
-        Self::heading(
-            ui,
-            "Consoles",
-            "Manage your PlayStation devices",
-        );
+        Self::heading(ui, "Consoles", "Manage your PlayStation devices");
 
         Self::card(ui, |ui| {
             ui.label(
@@ -280,11 +272,7 @@ impl NovaPlayApp {
     }
 
     fn controller(&mut self, ui: &mut egui::Ui) {
-        Self::heading(
-            ui,
-            "Controller",
-            "Keyboard and gamepad information",
-        );
+        Self::heading(ui, "Controller", "Keyboard and gamepad information");
 
         Self::card(ui, |ui| {
             ui.label(
@@ -331,11 +319,7 @@ impl NovaPlayApp {
     }
 
     fn settings(&mut self, ui: &mut egui::Ui) {
-        Self::heading(
-            ui,
-            "Settings",
-            "Customize your NovaPlay experience",
-        );
+        Self::heading(ui, "Settings", "Customize your NovaPlay experience");
 
         Self::card(ui, |ui| {
             ui.label(
@@ -348,11 +332,7 @@ impl NovaPlayApp {
             ui.add_space(12.0);
 
             ui.checkbox(&mut self.show_fps, "Show FPS");
-
-            ui.checkbox(
-                &mut self.vibration,
-                "Controller vibration preference",
-            );
+            ui.checkbox(&mut self.vibration, "Controller vibration preference");
 
             ui.add_space(16.0);
             ui.separator();
@@ -421,6 +401,10 @@ impl eframe::App for NovaPlayApp {
 
                     EventType::Disconnected => {
                         self.controller_state.buttons = 0;
+                        self.controller_state.left_x = 0;
+                        self.controller_state.left_y = 0;
+                        self.controller_state.right_x = 0;
+                        self.controller_state.right_y = 0;
                         self.gamepad_status = "Controller disconnected".into();
                     }
 
@@ -475,6 +459,25 @@ impl eframe::App for NovaPlayApp {
                     }
 
                     EventType::AxisChanged(axis, value, _) => {
+                        let axis_value =
+                            (value.clamp(-1.0, 1.0) * 32767.0) as i16;
+
+                        match axis {
+                            gilrs::Axis::LeftStickX => {
+                                self.controller_state.left_x = axis_value;
+                            }
+                            gilrs::Axis::LeftStickY => {
+                                self.controller_state.left_y = axis_value;
+                            }
+                            gilrs::Axis::RightStickX => {
+                                self.controller_state.right_x = axis_value;
+                            }
+                            gilrs::Axis::RightStickY => {
+                                self.controller_state.right_y = axis_value;
+                            }
+                            _ => {}
+                        }
+
                         self.gamepad_status =
                             format!("{:?}: {:.2}", axis, value);
                     }
