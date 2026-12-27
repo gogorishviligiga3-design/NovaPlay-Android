@@ -47,6 +47,7 @@ struct NovaPlayApp {
     vibration: bool,
     show_fps: bool,
     native_hwnd: Option<isize>,
+    gameplay_hwnd: Option<isize>,
 }
 
 impl Default for NovaPlayApp {
@@ -62,6 +63,7 @@ impl Default for NovaPlayApp {
             vibration: true,
             show_fps: true,
             native_hwnd: None,
+            gameplay_hwnd: None,
         }
     }
 }
@@ -170,8 +172,17 @@ impl NovaPlayApp {
             ui.add_space(20.0);
 
             if Self::orange_button(ui, "▶   Try to Connect") {
-                self.connection_status =
-                    "Connection not implemented yet".into();
+    match gameplay_window::create() {
+        Ok(hwnd) => {
+            self.gameplay_hwnd = Some(hwnd.0 as isize);
+            self.connection_status =
+                "Gameplay window opened".into();
+        }
+        Err(error) => {
+            self.connection_status =
+                format!("Window error: {}", error);
+        }
+    }
             }
 
             ui.add_space(8.0);
